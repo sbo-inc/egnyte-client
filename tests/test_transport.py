@@ -278,6 +278,22 @@ def test_spike_arrest_without_retry_after_waits_one_second(
     assert len(sent) == 2
 
 
+def test_html_per_second_refusal_is_retried(
+    make_client: Callable[..., EgnyteClient], no_sleep: list[float]
+) -> None:
+    # The body Egnyte sent live for some calls of a burst over the limit.
+    page = (
+        "<html>\n<body>\nYour application has exceeded the maximum allowed "
+        "request rate for this operation.\n</body>\n</html>\n"
+    )
+    handler, sent = _sequence(httpx.Response(429, text=page), respond(USER_INFO))
+
+    make_client(handler).get_user_info()
+
+    assert no_sleep == [1.0]
+    assert len(sent) == 2
+
+
 def test_daily_quota_raises_at_once(
     make_client: Callable[..., EgnyteClient], no_sleep: list[float]
 ) -> None:

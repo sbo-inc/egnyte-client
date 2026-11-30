@@ -204,7 +204,8 @@ STATUS_ERRORS: dict[int, type[EgnyteAPIError]] = {
 # which one in the fault's error code: `policies.ratelimit.SpikeArrestViolation`
 # for the per-second limit, seen live, and Apigee's
 # `policies.ratelimit.QuotaViolation` for the daily quota. The fault string is
-# checked too, in case a code is missing.
+# checked too, in case a code is missing. Under the same burst, some calls get
+# the per-second refusal as an HTML page with no fault at all, also seen live.
 
 type RateLimitKind = Literal["spike_arrest", "quota", "unknown"]
 
@@ -221,7 +222,11 @@ def rate_limit_kind(response: httpx.Response) -> RateLimitKind:
     text = f"{code or ''} {message}".lower()
     if "quotaviolation" in text or "quota violation" in text:
         return "quota"
-    if "spikearrestviolation" in text or "spike arrest" in text:
+    if (
+        "spikearrestviolation" in text
+        or "spike arrest" in text
+        or "maximum allowed request rate" in text
+    ):
         return "spike_arrest"
     return "unknown"
 
