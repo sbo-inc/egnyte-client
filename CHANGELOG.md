@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.1] - 2026-11-29
 
 - A per-second rate-limit refusal that arrives as an HTML page ("exceeded the maximum allowed request rate") is now retried like the spike-arrest fault. It raised `EgnyteRateLimitError` at once before, which failed some calls of a parallel burst.
 
