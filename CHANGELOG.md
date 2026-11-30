@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- A per-second rate-limit refusal that arrives as an HTML page ("exceeded the maximum allowed request rate") is now retried like the spike-arrest fault. It raised `EgnyteRateLimitError` at once before, which failed some calls of a parallel burst.
+
 ## [0.3.0] - 2026-11-22
 
 - `SearchResults.offset`, where the next page of a search starts. Egnyte can pass over index positions, so paging by the request's `offset` plus `count` repeats hits; send each page's `offset` as the next request's `offset` instead.
